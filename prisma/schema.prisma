@@ -25,6 +25,8 @@ enum OrderStatus {
   PICKED_UP
   SHIPPED
   CANCELLED
+  FULFILLED
+  CONFIRMED
 }
 
 enum FulfilmentType {
@@ -612,6 +614,7 @@ model FinanceTicket {
   description String
   status      String   @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED, CLOSED
   type        String   @default("GENERAL") // LIMIT_INCREASE, DISPUTE, OTHER
+  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH
   
   booth       Booth    @relation(fields: [boothId], references: [id])
   boothId     String
@@ -664,3 +667,39 @@ model SupportChatMessage {
   createdAt  DateTime           @default(now())
 }
 
+model GovernanceConfig {
+  id                 String   @id @default("singleton")
+  // Redemption & Expiry
+  refundWindow       Int      @default(48)
+  ticketValidity     Int      @default(30)
+  // Reward & Loyalty Ratios
+  pointsRatio        Int      @default(10)
+  redemptionValue    Int      @default(100)
+  // Access & Security
+  enforceMFA         Boolean  @default(true)
+  geoFencing         Boolean  @default(false)
+  // Financial
+  platformCommission Float    @default(10)
+  affiliateShare     Float    @default(5)
+  globalVAT          Float    @default(7.5)
+  // API
+  apiRateLimit       Int      @default(5000)
+  allowWebhooks      Boolean  @default(true)
+  sandboxMode        Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GovernanceTicketTemplate {
+  id         String   @id @default(cuid())
+  name       String
+  access     String
+  minPrice   Float    @default(0)
+  maxPrice   Float    @default(0)
+  status     String   @default("Active")
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

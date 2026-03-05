@@ -36,6 +36,7 @@ export declare class RevenueService {
         subject: string;
         description: string;
         type?: string;
+        priority?: string;
     }): Promise<{
         message: string;
         ticketId: string;
@@ -45,6 +46,7 @@ export declare class RevenueService {
         subject: string;
         type: string;
         status: string;
+        priority: any;
         description: string;
         createdAt: Date;
         updatedAt: Date;
@@ -58,5 +60,6 @@ export declare class RevenueService {
         boothId: string;
         status: string;
         subject: string;
+        priority: string;
     }>;
 }

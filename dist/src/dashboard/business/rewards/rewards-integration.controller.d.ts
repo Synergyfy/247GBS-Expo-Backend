@@ -32,14 +32,14 @@ export declare class RewardsIntegrationController {
         bg: string;
     })[]>;
     connectIntegration(userId: string, eventId: string, dto: any): Promise<{
-        boothId: string;
-        eventId: string;
-        status: string;
         id: string;
         name: string;
         createdAt: Date;
         updatedAt: Date;
         type: string;
+        boothId: string;
+        status: string;
+        eventId: string;
         config: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
 }

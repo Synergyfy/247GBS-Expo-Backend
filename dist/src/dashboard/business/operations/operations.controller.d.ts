@@ -7,17 +7,7 @@ export declare class OperationsController {
         scanners: {
             id: string;
             name: string;
-            createdAt: Date;
-            updatedAt: Date;
-            type: string;
-            boothId: string;
             status: string;
-            eventId: string;
-            deviceId: string;
-            battery: string | null;
-            assignedStaff: string | null;
-            lastSeen: Date;
-            staffId: string | null;
         }[];
     } & {
         id: string;
@@ -30,6 +20,21 @@ export declare class OperationsController {
         eventId: string;
         zone: string;
     })[]>;
+    getScanners(userId: string, eventId: string): Promise<{
+        id: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        type: string;
+        boothId: string;
+        status: string;
+        eventId: string;
+        deviceId: string;
+        battery: string | null;
+        assignedStaff: string | null;
+        lastSeen: Date;
+        staffId: string | null;
+    }[]>;
     assignStaff(userId: string, eventId: string, dto: AssignStaffDto): Promise<{
         id: string;
         name: string;
@@ -75,6 +80,28 @@ export declare class OperationsController {
     getVerificationStatus(userId: string, eventId: string): Promise<{
         stationName: string;
         status: string;
+    }>;
+    verifyTicket(userId: string, eventId: string, ticketId: string): Promise<{
+        status: string;
+        message: string;
+        timestamp: Date;
+        user?: undefined;
+        ticketType?: undefined;
+        id?: undefined;
+    } | {
+        status: string;
+        message: string;
+        user: string;
+        ticketType: string;
+        id: string;
+        timestamp: Date;
+    } | {
+        status: string;
+        user: string;
+        ticketType: string;
+        id: string;
+        timestamp: Date;
+        message?: undefined;
     }>;
     getCrowdStats(userId: string, eventId: string): Promise<{
         totalAttendance: string;

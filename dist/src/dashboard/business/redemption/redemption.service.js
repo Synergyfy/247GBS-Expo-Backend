@@ -27,23 +27,34 @@ let RedemptionService = class RedemptionService {
         if (!booth) {
             throw new common_1.ForbiddenException('You do not have a booth.');
         }
-        const totalRedeemed = await this.prisma.order.count({
-            where: {
-                boothId: booth.id,
-                status: 'PICKED_UP'
-            }
+        const [activeStaffCount, totalRedeemed, totalPending] = await Promise.all([
+            this.prisma.eventStaff.count({
+                where: { boothId: booth.id, status: 'ACTIVE' }
+            }),
+            this.prisma.order.count({
+                where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } }
+            }),
+            this.prisma.order.count({
+                where: { boothId: booth.id, status: { in: ['PENDING', 'READY'] } }
+            })
+        ]);
+        const recentFulfilled = await this.prisma.order.findMany({
+            where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } },
+            orderBy: { updatedAt: 'desc' },
+            take: 10,
+            select: { createdAt: true, updatedAt: true }
         });
-        const totalPending = await this.prisma.order.count({
-            where: {
-                boothId: booth.id,
-                status: { in: ['PENDING', 'READY'] }
-            }
-        });
+        let queueTime = "~2m";
+        if (recentFulfilled.length > 0) {
+            const totalMs = recentFulfilled.reduce((sum, o) => sum + (o.updatedAt.getTime() - o.createdAt.getTime()), 0);
+            const avgMins = Math.round(totalMs / (recentFulfilled.length * 60000));
+            queueTime = avgMins > 0 ? `~${avgMins}m` : "< 1m";
+        }
         return {
             redeemed: totalRedeemed,
             total: totalRedeemed + totalPending,
-            queueTime: "~2m",
-            activeStaff: 1
+            queueTime,
+            activeStaff: Math.max(1, activeStaffCount)
         };
     }
     async getHistory(userId) {
@@ -56,7 +67,7 @@ let RedemptionService = class RedemptionService {
         return this.prisma.order.findMany({
             where: {
                 boothId: booth.id,
-                status: 'PICKED_UP'
+                status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] }
             },
             include: {
                 user: {

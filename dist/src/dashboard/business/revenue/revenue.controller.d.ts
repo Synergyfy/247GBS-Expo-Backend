@@ -36,6 +36,7 @@ export declare class RevenueController {
         subject: string;
         type: string;
         status: string;
+        priority: any;
         description: string;
         createdAt: Date;
         updatedAt: Date;
@@ -49,6 +50,7 @@ export declare class RevenueController {
         boothId: string;
         status: string;
         subject: string;
+        priority: string;
     }>;
     createFinanceTicket(userId: string, body: {
         subject: string;

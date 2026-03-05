@@ -3,14 +3,6 @@ export declare class AdminService {
     private readonly prisma;
     private readonly logger;
     constructor(prisma: PrismaService);
-    getDashboardStats(): Promise<{
-        success: boolean;
-        data: {
-            totalUsers: number;
-            totalBusinesses: number;
-            activeEvents: number;
-        };
-    }>;
     getPendingApprovals(): Promise<{
         success: boolean;
         data: never[];

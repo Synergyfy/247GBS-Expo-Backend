@@ -87,12 +87,30 @@ let BoothService = class BoothService {
         if (!booth) {
             throw new common_1.NotFoundException('Booth not found');
         }
-        const [orders, visitors, appointments] = await Promise.all([
-            this.prisma.order.findMany({ where: { boothId: booth.id, status: 'PICKED_UP' } }),
+        const now = new Date();
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+        const [orders, totalVisitors, visitorsCurrent, visitorsPrev, appointments, upcomingAppointments] = await Promise.all([
+            this.prisma.order.findMany({ where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } } }),
             this.prisma.channelVisit.count({ where: { eventId: { not: '' } } }),
-            this.prisma.appointment.count({ where: { boothId: booth.id } }),
+            this.prisma.channelVisit.count({ where: { eventId: { not: '' }, createdAt: { gte: thirtyDaysAgo } } }),
+            this.prisma.channelVisit.count({ where: { eventId: { not: '' }, createdAt: { gte: sixtyDaysAgo, lt: thirtyDaysAgo } } }),
+            this.prisma.appointment.findMany({ where: { boothId: booth.id } }),
+            this.prisma.appointment.findMany({
+                where: { boothId: booth.id, startTime: { gte: now } },
+                orderBy: { startTime: 'asc' },
+                take: 5,
+                include: { user: { select: { name: true } } }
+            }),
         ]);
         const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount), 0);
+        const revenueCurrent = orders.filter(o => o.createdAt >= thirtyDaysAgo).reduce((sum, o) => sum + Number(o.totalAmount), 0);
+        const revenuePrev = orders.filter(o => o.createdAt >= sixtyDaysAgo && o.createdAt < thirtyDaysAgo).reduce((sum, o) => sum + Number(o.totalAmount), 0);
+        const revenueTrendDiff = revenuePrev === 0 ? (revenueCurrent > 0 ? 100 : 0) : Math.round(((revenueCurrent - revenuePrev) / revenuePrev) * 100);
+        const leadsCurrent = appointments.filter(a => a.createdAt >= thirtyDaysAgo).length;
+        const leadsPrev = appointments.filter(a => a.createdAt >= sixtyDaysAgo && a.createdAt < thirtyDaysAgo).length;
+        const leadsTrendDiff = leadsPrev === 0 ? (leadsCurrent > 0 ? 100 : 0) : Math.round(((leadsCurrent - leadsPrev) / leadsPrev) * 100);
+        const visitorsTrendDiff = visitorsPrev === 0 ? (visitorsCurrent > 0 ? 100 : 0) : Math.round(((visitorsCurrent - visitorsPrev) / visitorsPrev) * 100);
         const completionTasks = [
             { id: 'logo', completed: !!booth.logo },
             { id: 'banner', completed: !!booth.banner },
@@ -102,11 +120,20 @@ let BoothService = class BoothService {
         ];
         const completedCount = completionTasks.filter(t => t.completed).length;
         const completionPct = Math.round((completedCount / completionTasks.length) * 100);
+        const schedule = upcomingAppointments.length > 0
+            ? upcomingAppointments.map(app => ({
+                time: new Date(app.startTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                title: `Meeting with ${app.user?.name || 'Lead'}`,
+                status: app.status === 'PENDING' ? 'Coming Soon' : (app.status === 'ACCEPTED' ? 'Scheduled' : app.status.charAt(0) + app.status.slice(1).toLowerCase())
+            }))
+            : [
+                { time: "-", title: "No upcoming sessions", status: "Available" }
+            ];
         return {
             stats: [
-                { label: "Total Views", val: visitors > 0 ? `${(visitors / 1000).toFixed(1)}K` : "0", trend: "+0%", isUp: true },
-                { label: "Active Leads", val: appointments.toString(), trend: "+5%", isUp: true },
-                { label: "Product Sales", val: `£${totalRevenue.toLocaleString()}`, trend: "+8.2%", isUp: true },
+                { label: "Total Views", val: totalVisitors > 0 ? `${(totalVisitors / 1000).toFixed(1)}K` : "0", trend: `${visitorsTrendDiff >= 0 ? '+' : ''}${visitorsTrendDiff}%`, isUp: visitorsTrendDiff >= 0 },
+                { label: "Active Leads", val: appointments.length.toString(), trend: `${leadsTrendDiff >= 0 ? '+' : ''}${leadsTrendDiff}%`, isUp: leadsTrendDiff >= 0 },
+                { label: "Product Sales", val: `£${totalRevenue.toLocaleString()}`, trend: `${revenueTrendDiff >= 0 ? '+' : ''}${revenueTrendDiff}%`, isUp: revenueTrendDiff >= 0 },
                 { label: "Avg. Duration", val: "4m 12s", trend: "+2%", isUp: true }
             ],
             completion: {
@@ -118,10 +145,7 @@ let BoothService = class BoothService {
                     { label: "Set Business Location", completed: !!booth.location }
                 ]
             },
-            schedule: [
-                { time: "10:00 AM", title: "Product Launch Q&A", status: "Coming Soon" },
-                { time: "02:30 PM", title: "Live Showcase", status: "Scheduled" }
-            ]
+            schedule
         };
     }
 };

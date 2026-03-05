@@ -17,25 +17,38 @@ export class RedemptionService {
             throw new ForbiddenException('You do not have a booth.');
         }
 
-        const totalRedeemed = await this.prisma.order.count({
-            where: {
-                boothId: booth.id,
-                status: 'PICKED_UP'
-            }
+        const [activeStaffCount, totalRedeemed, totalPending] = await Promise.all([
+            this.prisma.eventStaff.count({
+                where: { boothId: booth.id, status: 'ACTIVE' }
+            }),
+            this.prisma.order.count({
+                where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } }
+            }),
+            this.prisma.order.count({
+                where: { boothId: booth.id, status: { in: ['PENDING', 'READY'] } }
+            })
+        ]);
+
+        // Calculate average fulfilment time for the last 10 orders
+        const recentFulfilled = await this.prisma.order.findMany({
+            where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } },
+            orderBy: { updatedAt: 'desc' },
+            take: 10,
+            select: { createdAt: true, updatedAt: true }
         });
 
-        const totalPending = await this.prisma.order.count({
-            where: {
-                boothId: booth.id,
-                status: { in: ['PENDING', 'READY'] }
-            }
-        });
+        let queueTime = "~2m";
+        if (recentFulfilled.length > 0) {
+            const totalMs = recentFulfilled.reduce((sum, o) => sum + (o.updatedAt.getTime() - o.createdAt.getTime()), 0);
+            const avgMins = Math.round(totalMs / (recentFulfilled.length * 60000));
+            queueTime = avgMins > 0 ? `~${avgMins}m` : "< 1m";
+        }
 
         return {
             redeemed: totalRedeemed,
             total: totalRedeemed + totalPending,
-            queueTime: "~2m", // This could be calculated from average diff between created and picked_up
-            activeStaff: 1 // Placeholder for now, could be derived from active sessions
+            queueTime,
+            activeStaff: Math.max(1, activeStaffCount)
         };
     }
 
@@ -51,7 +64,7 @@ export class RedemptionService {
         return this.prisma.order.findMany({
             where: {
                 boothId: booth.id,
-                status: 'PICKED_UP'
+                status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] }
             },
             include: {
                 user: {

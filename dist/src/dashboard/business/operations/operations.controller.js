@@ -26,6 +26,9 @@ let OperationsController = class OperationsController {
     async getStaff(userId, eventId) {
         return this.operationsService.getStaff(userId, eventId);
     }
+    async getScanners(userId, eventId) {
+        return this.operationsService.getScanners(userId, eventId);
+    }
     async assignStaff(userId, eventId, dto) {
         return this.operationsService.assignStaff(userId, eventId, dto);
     }
@@ -43,6 +46,9 @@ let OperationsController = class OperationsController {
     }
     async getVerificationStatus(userId, eventId) {
         return this.operationsService.getStationStatus(userId, eventId);
+    }
+    async verifyTicket(userId, eventId, ticketId) {
+        return this.operationsService.verifyTicket(userId, eventId, ticketId);
     }
     async getCrowdStats(userId, eventId) {
         return this.operationsService.getCrowdStats(userId, eventId);
@@ -66,6 +72,14 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], OperationsController.prototype, "getStaff", null);
+__decorate([
+    (0, common_1.Get)('scanners'),
+    __param(0, (0, get_user_decorator_1.GetUser)('userId')),
+    __param(1, (0, common_1.Query)('eventId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], OperationsController.prototype, "getScanners", null);
 __decorate([
     (0, common_1.Post)('staff'),
     __param(0, (0, get_user_decorator_1.GetUser)('userId')),
@@ -116,6 +130,15 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], OperationsController.prototype, "getVerificationStatus", null);
+__decorate([
+    (0, common_1.Post)('verification/verify'),
+    __param(0, (0, get_user_decorator_1.GetUser)('userId')),
+    __param(1, (0, common_1.Query)('eventId')),
+    __param(2, (0, common_1.Body)('ticketId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", Promise)
+], OperationsController.prototype, "verifyTicket", null);
 __decorate([
     (0, common_1.Get)('crowd/stats'),
     __param(0, (0, get_user_decorator_1.GetUser)('userId')),

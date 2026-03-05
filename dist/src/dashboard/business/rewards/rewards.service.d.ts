@@ -12,11 +12,11 @@ export declare class RewardsService {
         reach: number;
     }>;
     purchaseBundle(userId: string, eventId: string, dto: PurchaseBundleDto): Promise<{
-        boothId: string;
-        eventId: string;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        boothId: string;
+        eventId: string;
         balance: number;
         totalPurchased: number;
         totalAllocated: number;
@@ -64,14 +64,14 @@ export declare class RewardsService {
         bg: string;
     })[]>;
     connectIntegration(userId: string, eventId: string, dto: any): Promise<{
-        boothId: string;
-        eventId: string;
-        status: string;
         id: string;
         name: string;
         createdAt: Date;
         updatedAt: Date;
         type: string;
+        boothId: string;
+        status: string;
+        eventId: string;
         config: import("@prisma/client/runtime/library").JsonValue | null;
     }>;
     getMonitoringStats(userId: string, eventId: string): Promise<{
@@ -95,9 +95,9 @@ export declare class RewardsService {
         count: number;
     }[]>;
     blockIP(userId: string, ip: string, reason?: string): Promise<{
-        boothId: string;
         id: string;
         createdAt: Date;
+        boothId: string;
         ip: string;
         reason: string | null;
     }>;

@@ -19,22 +19,6 @@ let AdminService = AdminService_1 = class AdminService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async getDashboardStats() {
-        try {
-            return {
-                success: true,
-                data: {
-                    totalUsers: 0,
-                    totalBusinesses: 0,
-                    activeEvents: 0,
-                },
-            };
-        }
-        catch (error) {
-            this.logger.error('Failed to get dashboard stats', error);
-            throw error;
-        }
-    }
     async getPendingApprovals() {
         return { success: true, data: [] };
     }

@@ -55,7 +55,22 @@ let RevenueService = class RevenueService {
             const monthlyEarnings = txs
                 .filter(t => t.type === 'EARNING' && t.createdAt >= startOfMonth)
                 .reduce((sum, t) => sum + Number(t.amount), 0);
-            const refundReserve = 2000;
+            const totalEarnings = txs
+                .filter(t => t.type === 'EARNING')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+            const totalRefunds = txs
+                .filter(t => t.type === 'REFUND')
+                .reduce((sum, t) => sum + Math.abs(Number(t.amount)), 0);
+            let refundReserve = totalEarnings * 0.05;
+            if (totalEarnings > 0) {
+                if (refundReserve < 500)
+                    refundReserve = 500;
+                if (refundReserve > 5000)
+                    refundReserve = 5000;
+            }
+            else {
+                refundReserve = 0;
+            }
             let available = totalCash - pendingAmount - disputedAmount - refundReserve;
             if (available < 0)
                 available = 0;
@@ -152,7 +167,8 @@ let RevenueService = class RevenueService {
                     subject: data.subject,
                     description: data.description,
                     type: data.type || "GENERAL",
-                    status: "OPEN"
+                    status: "OPEN",
+                    priority: data.priority || "NORMAL"
                 }
             });
             return {
@@ -176,6 +192,7 @@ let RevenueService = class RevenueService {
                 subject: t.subject,
                 type: t.type,
                 status: t.status,
+                priority: t.priority || 'NORMAL',
                 description: t.description,
                 createdAt: t.createdAt,
                 updatedAt: t.updatedAt

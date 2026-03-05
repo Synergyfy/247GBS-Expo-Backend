@@ -14,6 +14,11 @@ export class OperationsController {
         return this.operationsService.getStaff(userId, eventId);
     }
 
+    @Get('scanners')
+    async getScanners(@GetUser('userId') userId: string, @Query('eventId') eventId: string) {
+        return this.operationsService.getScanners(userId, eventId);
+    }
+
     @Post('staff')
     async assignStaff(
         @GetUser('userId') userId: string,
@@ -50,6 +55,15 @@ export class OperationsController {
     @Get('verification/status')
     async getVerificationStatus(@GetUser('userId') userId: string, @Query('eventId') eventId: string) {
         return this.operationsService.getStationStatus(userId, eventId);
+    }
+
+    @Post('verification/verify')
+    async verifyTicket(
+        @GetUser('userId') userId: string,
+        @Query('eventId') eventId: string,
+        @Body('ticketId') ticketId: string
+    ) {
+        return this.operationsService.verifyTicket(userId, eventId, ticketId);
     }
 
     @Get('crowd/stats')

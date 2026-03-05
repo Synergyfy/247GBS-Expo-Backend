@@ -17,7 +17,10 @@ export class SalesService {
         try {
             // 1. Channel Revenue
             const orders = await this.prisma.order.findMany({
-                where: { eventId, status: 'PICKED_UP' },
+                where: {
+                    eventId,
+                    status: { in: ['PICKED_UP', 'READY', 'SHIPPED'] }
+                },
                 select: { totalAmount: true }
             });
             const channelRevenue = orders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
@@ -29,7 +32,10 @@ export class SalesService {
 
             // 3. Conversion Rate
             const totalSuccessfulOrders = await this.prisma.order.count({
-                where: { eventId, status: 'PICKED_UP' }
+                where: {
+                    eventId,
+                    status: { in: ['PICKED_UP', 'READY', 'SHIPPED'] }
+                }
             });
             const conversionRate = totalVisitors > 0 ? (totalSuccessfulOrders / totalVisitors) * 100 : 0;
 
@@ -57,7 +63,7 @@ export class SalesService {
             const channels = Object.values(SalesChannel);
             const channelData = await Promise.all(channels.map(async (channel) => {
                 const sales = await this.prisma.order.findMany({
-                    where: { eventId, channel: channel as any, status: 'PICKED_UP' },
+                    where: { eventId, channel: channel as any, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } },
                     select: { totalAmount: true }
                 });
                 const revenue = sales.reduce((sum, s) => sum + Number(s.totalAmount), 0);
@@ -98,7 +104,7 @@ export class SalesService {
                     where: {
                         eventId,
                         channel: upperChannel as any,
-                        status: 'PICKED_UP',
+                        status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] },
                         createdAt: { gte: startDate }
                     }
                 }),
@@ -282,7 +288,7 @@ export class SalesService {
                         select: { orders: true, tickets: true }
                     },
                     orders: {
-                        where: { status: 'PICKED_UP' },
+                        where: { status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } },
                         select: { totalAmount: true }
                     }
                 }

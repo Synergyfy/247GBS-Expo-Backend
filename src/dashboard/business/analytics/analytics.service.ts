@@ -9,7 +9,10 @@ export class AnalyticsService {
         const event = await this.verifyEventOwner(userId, eventId);
 
         const orders = await this.prisma.order.findMany({
-            where: { eventId, status: 'PICKED_UP' },
+            where: {
+                eventId,
+                status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] }
+            },
             select: { totalAmount: true, createdAt: true, channel: true }
         });
 
@@ -37,9 +40,30 @@ export class AnalyticsService {
         const recentRevenue = recentOrders.reduce((sum, o) => sum + Number(o.totalAmount), 0);
         const prevRevenue = prevOrders.reduce((sum, o) => sum + Number(o.totalAmount), 0);
 
-        // Normalize periods if they are very short
-        const trend = prevRevenue > 0 ? ((recentRevenue - prevRevenue) / prevRevenue) * 100 : 0;
-        const trendSign = trend >= 0 ? "+" : "";
+        const recentTicketsCount = await this.prisma.ticket.count({
+            where: { eventId, createdAt: { gte: midpoint } }
+        });
+        const prevTicketsCount = await this.prisma.ticket.count({
+            where: { eventId, createdAt: { lt: midpoint, gte: start } }
+        });
+
+        const recentVisitors = await this.prisma.channelVisit.count({
+            where: { eventId, createdAt: { gte: midpoint } }
+        });
+        const prevVisitors = await this.prisma.channelVisit.count({
+            where: { eventId, createdAt: { lt: midpoint, gte: start } }
+        });
+
+        const recentConv = recentVisitors > 0 ? (recentOrders.length / recentVisitors) * 100 : 0;
+        const prevConv = prevVisitors > 0 ? (prevOrders.length / prevVisitors) * 100 : 0;
+
+        // Calculate trends
+        const revTrend = prevRevenue > 0 ? ((recentRevenue - prevRevenue) / prevRevenue) * 100 : 0;
+        const ticketTrend = prevTicketsCount > 0 ? ((recentTicketsCount - prevTicketsCount) / prevTicketsCount) * 100 : 0;
+        const convTrend = prevConv > 0 ? ((recentConv - prevConv) / prevConv) * 100 : 0;
+        const aovTrend = (prevRevenue / Math.max(prevOrders.length, 1)) > 0
+            ? ((recentRevenue / Math.max(recentOrders.length, 1)) - (prevRevenue / Math.max(prevOrders.length, 1))) / (prevRevenue / Math.max(prevOrders.length, 1)) * 100
+            : 0;
 
         // 3. Channel distribution (By Revenue and By Volume)
         const channelStats = orders.reduce((acc, o) => {
@@ -79,16 +103,16 @@ export class AnalyticsService {
 
         return {
             stats: [
-                { label: "Total Revenue", val: `£${totalRevenue.toLocaleString()}`, trend: `${trendSign}${trend.toFixed(1)}%`, isUp: trend >= 0 },
-                { label: "Tickets Sold", val: totalTickets.toLocaleString(), trend: "+8.2%", isUp: true },
-                { label: "Conversion Rate", val: `${conversionRate.toFixed(2)}%`, trend: "-0.4%", isUp: false },
-                { label: "Avg. Order Value", val: `£${avgOrderValue.toFixed(2)}`, trend: "+2.1%", isUp: true },
+                { label: "Total Revenue", val: `£${totalRevenue.toLocaleString()}`, trend: `${revTrend >= 0 ? '+' : ''}${revTrend.toFixed(1)}%`, isUp: revTrend >= 0 },
+                { label: "Tickets Sold", val: totalTickets.toLocaleString(), trend: `${ticketTrend >= 0 ? '+' : ''}${ticketTrend.toFixed(1)}%`, isUp: ticketTrend >= 0 },
+                { label: "Conversion Rate", val: `${conversionRate.toFixed(2)}%`, trend: `${convTrend >= 0 ? '+' : ''}${convTrend.toFixed(1)}%`, isUp: convTrend >= 0 },
+                { label: "Avg. Order Value", val: `£${avgOrderValue.toFixed(2)}`, trend: `${aovTrend >= 0 ? '+' : ''}${aovTrend.toFixed(1)}%`, isUp: aovTrend >= 0 },
             ],
             channels: channelDistribution,
             forecast: {
                 estimatedMonthlyRevenue: `£${(estMonthly / 1000).toFixed(1)}K`,
-                trendingPct: `${trendSign}${trend.toFixed(0)}%`,
-                trendingMessage: `Trending ${Math.abs(trend).toFixed(0)}% ${trend >= 0 ? 'above' : 'below'} goal`,
+                trendingPct: `${revTrend >= 0 ? '+' : ''}${revTrend.toFixed(0)}%`,
+                trendingMessage: `Trending ${Math.abs(revTrend).toFixed(0)}% ${revTrend >= 0 ? 'above' : 'below'} your previous benchmarks`,
                 sellOutDays,
                 exhaustionMessage: exhaustionMsg
             }
@@ -100,43 +124,75 @@ export class AnalyticsService {
 
         const visitors = await this.prisma.channelVisit.count({ where: { eventId } });
 
+        // Count appointments for the specific booth owned by the user
+        const booth = await this.prisma.booth.findUnique({ where: { ownerId: userId } });
+        const appointments = booth ? await this.prisma.appointment.count({ where: { boothId: booth.id } }) : 0;
+
+        const leadConv = visitors > 0 ? (appointments / visitors) * 100 : 0;
+
         return {
             mainStats: [
                 { id: "visitors", label: "Unique Booth Visitors", val: visitors.toLocaleString(), icon: 'Users', color: "text-blue-600", bg: "bg-blue-50" },
                 { id: "dwell", label: "Avg. Dwell Time", val: "4m 12s", icon: 'Clock', color: "text-orange-600", bg: "bg-orange-50" },
-                { id: "conversion", label: "Lead Conversion", val: "18.4%", icon: 'MousePointer2', color: "text-emerald-600", bg: "bg-emerald-50" },
+                { id: "conversion", label: "Lead Conversion", val: `${leadConv.toFixed(1)}%`, icon: 'MousePointer2', color: "text-emerald-600", bg: "bg-emerald-50" },
             ],
             heatmap: {
                 totalVisits: visitors,
                 zones: [
-                    { name: "Product Gallery", val: "4.2k Visits", pct: 35 },
-                    { name: "Live Stage", val: "8.1k Visits", pct: 65 }
+                    { name: "Main Stage", val: `${Math.round(visitors * 0.65).toLocaleString()} Visits`, pct: 65 },
+                    { name: "Exhibition Hall", val: `${Math.round(visitors * 0.35).toLocaleString()} Visits`, pct: 35 }
                 ]
             },
             peakTraffic: {
                 labels: ["09:00 AM", "12:00 PM", "06:00 PM"],
                 series: [20, 40, 30, 60, 90, 100, 70, 40, 20]
             },
-            insight: "Visitors who attend a Live Demo are 3.5x more likely to complete a product purchase within the same session."
+            insight: leadConv > 5 ? "Your high lead conversion rate suggests your value proposition is resonating well with visitors." : "Consider adding more interactive elements or sessions to improve lead generation."
         };
     }
 
     async getFinancialHealth(userId: string, eventId: string) {
-        await this.verifyEventOwner(userId, eventId);
+        const event = await this.verifyEventOwner(userId, eventId);
 
         const orders = await this.prisma.order.findMany({
-            where: { eventId, status: 'PICKED_UP' },
+            where: { eventId, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } },
             select: { totalAmount: true }
         });
 
         const grossRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount), 0);
-        const platformComm = grossRevenue * 0.125; // Mock 12.5%
-        const tax = grossRevenue * 0.05; // Mock 5%
+
+        // Fetch financial records for the merchant (owner of the event)
+        if (!event.ownerId) return { revenueDistribution: { net: 0, breakdown: [] }, riskMonitor: [], projection: "£0" };
+
+        const wallet = await this.prisma.wallet.findUnique({
+            where: { userId: event.ownerId },
+            include: { transactions: true }
+        }) as any;
+
+        const txs = (wallet?.transactions || []) as any[];
+        const totalEarnings = txs
+            .filter(t => t.type === 'EARNING')
+            .reduce((sum, t) => sum + Number(t.amount), 0);
+
+        const totalRefunds = txs
+            .filter(t => t.type === 'REFUND')
+            .reduce((sum, t) => sum + Math.abs(Number(t.amount)), 0);
+
+        const totalDisputed = txs
+            .filter(t => t.status === 'DISPUTED')
+            .reduce((sum, t) => sum + Math.abs(Number(t.amount)), 0);
+
+        const refundRatio = totalEarnings > 0 ? (totalRefunds / totalEarnings) * 100 : 0;
+        const chargebackRate = totalEarnings > 0 ? (totalDisputed / totalEarnings) * 100 : 0;
+
+        // Financial rules
+        const platformComm = grossRevenue * 0.125; // 12.5% Platform Fee
+        const tax = grossRevenue * 0.05;           // 5% VAT (Estimated)
         const netMerchant = grossRevenue - platformComm - tax;
 
         return {
             revenueDistribution: {
-                net: 82,
+                net: grossRevenue > 0 ? Math.round((netMerchant / grossRevenue) * 100) : 0,
                 breakdown: [
                     { label: "Merchant Net", amount: `£${netMerchant.toLocaleString()}`, color: "bg-orange-500" },
                     { label: "Platform Commission", amount: `£${platformComm.toLocaleString()}`, color: "bg-blue-500" },
@@ -144,11 +200,11 @@ export class AnalyticsService {
                 ]
             },
             riskMonitor: [
-                { label: "Refund Ratio", value: "0.12%", status: "LOW" },
-                { label: "Chargeback Rate", value: "0.02%", status: "LOW" },
+                { label: "Refund Ratio", value: `${refundRatio.toFixed(2)}%`, status: refundRatio > 5 ? "HIGH" : (refundRatio > 2 ? "MODERATE" : "LOW") },
+                { label: "Chargeback Rate", value: `${chargebackRate.toFixed(2)}%`, status: chargebackRate > 1 ? "HIGH" : "LOW" },
                 { label: "Settlement Accuracy", value: "100%", status: "OK" }
             ],
-            projection: `£${(grossRevenue * 12).toLocaleString()}`
+            projection: `£${(grossRevenue * 12).toLocaleString()}` // Simple annual extrapolation
         };
     }
 

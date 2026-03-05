@@ -20,9 +20,6 @@ let AdminController = class AdminController {
     constructor(adminService) {
         this.adminService = adminService;
     }
-    async getDashboardStats() {
-        return this.adminService.getDashboardStats();
-    }
     async getPendingApprovals() {
         return this.adminService.getPendingApprovals();
     }
@@ -67,12 +64,6 @@ let AdminController = class AdminController {
     }
 };
 exports.AdminController = AdminController;
-__decorate([
-    (0, common_1.Get)('dashboard/stats'),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], AdminController.prototype, "getDashboardStats", null);
 __decorate([
     (0, common_1.Get)('approvals/pending'),
     __metadata("design:type", Function),

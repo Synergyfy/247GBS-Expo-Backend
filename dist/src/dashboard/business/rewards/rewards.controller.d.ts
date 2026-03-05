@@ -11,11 +11,11 @@ export declare class RewardsController {
         reach: number;
     }>;
     purchaseBundle(userId: string, eventId: string, dto: PurchaseBundleDto): Promise<{
-        boothId: string;
-        eventId: string;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        boothId: string;
+        eventId: string;
         balance: number;
         totalPurchased: number;
         totalAllocated: number;

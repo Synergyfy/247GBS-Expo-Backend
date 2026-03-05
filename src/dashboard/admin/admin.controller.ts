@@ -1,14 +1,9 @@
-import { Controller, Get, Post, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Param, UseGuards, Body } from '@nestjs/common';
 import { AdminService } from './admin.service';
 
 @Controller('admin')
 export class AdminController {
     constructor(private readonly adminService: AdminService) { }
-
-    @Get('dashboard/stats')
-    async getDashboardStats() {
-        return this.adminService.getDashboardStats();
-    }
 
     @Get('approvals/pending')
     async getPendingApprovals() {
@@ -78,5 +73,25 @@ export class AdminController {
     @Get('disputes')
     async getDisputes() {
         return this.adminService.getDisputes();
+    }
+
+    @Get('governance')
+    async getGovernance() {
+        return this.adminService.getGovernance();
+    }
+
+    @Post('governance')
+    async updateGovernance(@Body() data: any) {
+        return this.adminService.updateGovernance(data);
+    }
+
+    @Post('governance/templates')
+    async createGovernanceTemplate(@Body() data: any) {
+        return this.adminService.createGovernanceTemplate(data);
+    }
+
+    @Post('governance/templates/:id/delete')
+    async deleteGovernanceTemplate(@Param('id') id: string) {
+        return this.adminService.deleteGovernanceTemplate(id);
     }
 }

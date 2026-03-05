@@ -51,9 +51,25 @@ export class RevenueService {
                 .filter(t => t.type === 'EARNING' && t.createdAt >= startOfMonth)
                 .reduce((sum, t) => sum + Number(t.amount), 0);
 
-            // Reserve could be dynamic or fixed based on settings. Assuming a fixed 2000 minimum reserve for simplicity.
-            const refundReserve = 2000;
+            const totalEarnings = txs
+                .filter(t => t.type === 'EARNING')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
 
+            const totalRefunds = txs
+                .filter(t => t.type === 'REFUND')
+                .reduce((sum, t) => sum + Math.abs(Number(t.amount)), 0);
+
+            // Calculate dynamic reserve: 5% of total lifetime earnings
+            // Minimum £500, Maximum £5,000 to cover potential chargebacks
+            let refundReserve = totalEarnings * 0.05;
+            if (totalEarnings > 0) {
+                if (refundReserve < 500) refundReserve = 500;
+                if (refundReserve > 5000) refundReserve = 5000;
+            } else {
+                refundReserve = 0;
+            }
+
+            // Available is what's left after pending, disputes, and the required reserve
             let available = totalCash - pendingAmount - disputedAmount - refundReserve;
             if (available < 0) available = 0;
 
@@ -154,7 +170,7 @@ export class RevenueService {
         }
     }
 
-    async openFinanceTicket(userId: string, data: { subject: string, description: string, type?: string }) {
+    async openFinanceTicket(userId: string, data: { subject: string, description: string, type?: string, priority?: string }) {
         try {
             const booth = await this.getBoothForUser(userId);
 
@@ -164,7 +180,8 @@ export class RevenueService {
                     subject: data.subject,
                     description: data.description,
                     type: data.type || "GENERAL",
-                    status: "OPEN"
+                    status: "OPEN",
+                    priority: data.priority || "NORMAL"
                 }
             });
 
@@ -191,6 +208,7 @@ export class RevenueService {
                 subject: t.subject,
                 type: t.type,
                 status: t.status,
+                priority: (t as any).priority || 'NORMAL',
                 description: t.description,
                 createdAt: t.createdAt,
                 updatedAt: t.updatedAt
