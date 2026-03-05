@@ -11,6 +11,14 @@ export class AdminService {
         return { success: true, data: [] };
     }
 
+    async getProfile(userId: string) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true, name: true, email: true, role: true },
+        });
+        return { success: true, data: user };
+    }
+
     async approveItem(id: string) {
         return { success: true, message: `Approved item ${id}` };
     }

@@ -1,9 +1,17 @@
 import { Controller, Get, Post, Param, UseGuards, Body } from '@nestjs/common';
 import { AdminService } from './admin.service';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { GetUser } from '../../auth/get-user.decorator';
 
 @Controller('admin')
 export class AdminController {
     constructor(private readonly adminService: AdminService) { }
+
+    @Get('profile')
+    @UseGuards(JwtAuthGuard)
+    async getProfile(@GetUser('userId') userId: string) {
+        return this.adminService.getProfile(userId);
+    }
 
     @Get('approvals/pending')
     async getPendingApprovals() {
