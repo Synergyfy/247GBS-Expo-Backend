@@ -18,7 +18,6 @@ export declare class EventService {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: Prisma.Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -27,6 +26,7 @@ export declare class EventService {
         benefits: string[];
         rating: Prisma.Decimal | null;
         reviews: number | null;
+        price: Prisma.Decimal;
         capacity: number;
         boothLayout: Prisma.JsonValue | null;
     }>;
@@ -45,7 +45,6 @@ export declare class EventService {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: Prisma.Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -54,6 +53,7 @@ export declare class EventService {
         benefits: string[];
         rating: Prisma.Decimal | null;
         reviews: number | null;
+        price: Prisma.Decimal;
         capacity: number;
         boothLayout: Prisma.JsonValue | null;
     }[]>;
@@ -89,7 +89,6 @@ export declare class EventService {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: Prisma.Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -98,6 +97,7 @@ export declare class EventService {
         benefits: string[];
         rating: Prisma.Decimal | null;
         reviews: number | null;
+        price: Prisma.Decimal;
         capacity: number;
         boothLayout: Prisma.JsonValue | null;
     }>;
@@ -113,7 +113,6 @@ export declare class EventService {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: Prisma.Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -122,6 +121,7 @@ export declare class EventService {
         benefits: string[];
         rating: Prisma.Decimal | null;
         reviews: number | null;
+        price: Prisma.Decimal;
         capacity: number;
         boothLayout: Prisma.JsonValue | null;
     }>;
@@ -152,7 +152,6 @@ export declare class EventService {
             category: string;
             ownerId: string | null;
             status: import("@prisma/client").$Enums.EventStatus;
-            price: Prisma.Decimal;
             startDate: Date;
             endDate: Date;
             organizer: string;
@@ -161,6 +160,7 @@ export declare class EventService {
             benefits: string[];
             rating: Prisma.Decimal | null;
             reviews: number | null;
+            price: Prisma.Decimal;
             capacity: number;
             boothLayout: Prisma.JsonValue | null;
         };

@@ -85,12 +85,31 @@ let BoothService = class BoothService {
             include: { products: true },
         });
         if (!booth) {
-            throw new common_1.NotFoundException('Booth not found');
+            return {
+                stats: [
+                    { label: "Total Views", val: "0", trend: "+0%", isUp: true },
+                    { label: "Active Leads", val: "0", trend: "+0%", isUp: true },
+                    { label: "Product Sales", val: "£0", trend: "+0%", isUp: true },
+                    { label: "Avg. Duration", val: "0m 0s", trend: "+0%", isUp: true }
+                ],
+                completion: {
+                    percentage: 0,
+                    tasks: [
+                        { label: "Upload Business Logo & Banner", completed: false },
+                        { label: "Add at least 3 products", completed: false },
+                        { label: "Configure Business Description", completed: false },
+                        { label: "Set Business Location", completed: false }
+                    ]
+                },
+                schedule: [
+                    { time: "-", title: "No upcoming sessions", status: "Available" }
+                ]
+            };
         }
         const now = new Date();
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
-        const [orders, totalVisitors, visitorsCurrent, visitorsPrev, appointments, upcomingAppointments] = await Promise.all([
+        const [orders, totalVisitors, visitorsCurrent, visitorsPrev, appointments, upcomingAppointments, upcomingSessions] = await Promise.all([
             this.prisma.order.findMany({ where: { boothId: booth.id, status: { in: ['PICKED_UP', 'FULFILLED', 'CONFIRMED'] } } }),
             this.prisma.channelVisit.count({ where: { eventId: { not: '' } } }),
             this.prisma.channelVisit.count({ where: { eventId: { not: '' }, createdAt: { gte: thirtyDaysAgo } } }),
@@ -101,6 +120,11 @@ let BoothService = class BoothService {
                 orderBy: { startTime: 'asc' },
                 take: 5,
                 include: { user: { select: { name: true } } }
+            }),
+            this.prisma.session.findMany({
+                where: { event: { ownerId: userId } },
+                take: 5,
+                orderBy: { createdAt: 'desc' }
             }),
         ]);
         const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount), 0);
@@ -120,14 +144,21 @@ let BoothService = class BoothService {
         ];
         const completedCount = completionTasks.filter(t => t.completed).length;
         const completionPct = Math.round((completedCount / completionTasks.length) * 100);
-        const schedule = upcomingAppointments.length > 0
-            ? upcomingAppointments.map(app => ({
-                time: new Date(app.startTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-                title: `Meeting with ${app.user?.name || 'Lead'}`,
-                status: app.status === 'PENDING' ? 'Coming Soon' : (app.status === 'ACCEPTED' ? 'Scheduled' : app.status.charAt(0) + app.status.slice(1).toLowerCase())
-            }))
+        const sessionsFormatted = upcomingSessions.map(session => ({
+            time: session.time,
+            title: session.title,
+            status: "Scheduled"
+        }));
+        const appointmentsFormatted = upcomingAppointments.map(app => ({
+            time: new Date(app.startTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            title: `Meeting with ${app.user?.name || 'Lead'}`,
+            status: app.status === 'PENDING' ? 'Coming Soon' : (app.status === 'ACCEPTED' ? 'Scheduled' : app.status.charAt(0) + app.status.slice(1).toLowerCase())
+        }));
+        const combinedSchedule = [...sessionsFormatted, ...appointmentsFormatted].slice(0, 5);
+        const schedule = combinedSchedule.length > 0
+            ? combinedSchedule
             : [
-                { time: "-", title: "No upcoming sessions", status: "Available" }
+                { time: "-", title: "No upcoming sessions or meetings", status: "Available" }
             ];
         return {
             stats: [

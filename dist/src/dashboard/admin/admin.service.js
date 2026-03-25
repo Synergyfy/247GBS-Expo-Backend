@@ -22,6 +22,13 @@ let AdminService = AdminService_1 = class AdminService {
     async getPendingApprovals() {
         return { success: true, data: [] };
     }
+    async getProfile(userId) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true, name: true, email: true, role: true },
+        });
+        return { success: true, data: user };
+    }
     async approveItem(id) {
         return { success: true, message: `Approved item ${id}` };
     }
@@ -67,6 +74,90 @@ let AdminService = AdminService_1 = class AdminService {
     }
     async getDisputes() {
         return { success: true, data: [] };
+    }
+    async getGovernance() {
+        const [config, templates] = await Promise.all([
+            this.prisma.governanceConfig.upsert({
+                where: { id: 'singleton' },
+                update: {},
+                create: { id: 'singleton' },
+            }),
+            this.prisma.governanceTicketTemplate.findMany({
+                orderBy: { createdAt: 'asc' },
+            }),
+        ]);
+        return {
+            success: true,
+            data: {
+                parameters: {
+                    refundWindow: config.refundWindow,
+                    ticketValidity: config.ticketValidity,
+                    pointsRatio: config.pointsRatio,
+                    redemptionValue: config.redemptionValue,
+                    enforceMFA: config.enforceMFA,
+                    geoFencing: config.geoFencing,
+                },
+                financial: {
+                    platformCommission: config.platformCommission,
+                    affiliateShare: config.affiliateShare,
+                    globalVAT: config.globalVAT,
+                },
+                ecosystem: {
+                    api: {
+                        rateLimit: config.apiRateLimit,
+                        allowWebhooks: config.allowWebhooks,
+                        sandboxMode: config.sandboxMode,
+                    }
+                },
+                templates: templates.map(t => ({
+                    id: t.id,
+                    name: t.name,
+                    access: t.access,
+                    minPrice: t.minPrice,
+                    maxPrice: t.maxPrice,
+                    priceRange: t.minPrice === 0 && t.maxPrice === 0 ? 'Gift Only' : `£${t.minPrice} - £${t.maxPrice}`,
+                    status: t.status,
+                    description: t.description,
+                })),
+            }
+        };
+    }
+    async updateGovernance(data) {
+        const { parameters, financial, ecosystem } = data;
+        const updated = await this.prisma.governanceConfig.upsert({
+            where: { id: 'singleton' },
+            update: {
+                ...(parameters && {
+                    refundWindow: parameters.refundWindow,
+                    ticketValidity: parameters.ticketValidity,
+                    pointsRatio: parameters.pointsRatio,
+                    redemptionValue: parameters.redemptionValue,
+                    enforceMFA: parameters.enforceMFA,
+                    geoFencing: parameters.geoFencing,
+                }),
+                ...(financial && {
+                    platformCommission: financial.platformCommission,
+                    affiliateShare: financial.affiliateShare,
+                    globalVAT: financial.globalVAT,
+                }),
+                ...(ecosystem?.api && {
+                    apiRateLimit: ecosystem.api.rateLimit,
+                    allowWebhooks: ecosystem.api.allowWebhooks,
+                    sandboxMode: ecosystem.api.sandboxMode,
+                }),
+            },
+            create: { id: 'singleton' },
+        });
+        this.logger.log('Governance config updated');
+        return { success: true, message: 'Governance saved', data: updated };
+    }
+    async createGovernanceTemplate(data) {
+        const template = await this.prisma.governanceTicketTemplate.create({ data });
+        return { success: true, data: template };
+    }
+    async deleteGovernanceTemplate(id) {
+        await this.prisma.governanceTicketTemplate.delete({ where: { id } });
+        return { success: true, message: 'Template deleted' };
     }
 };
 exports.AdminService = AdminService;

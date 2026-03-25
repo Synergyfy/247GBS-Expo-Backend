@@ -2,6 +2,15 @@ import { AdminService } from './admin.service';
 export declare class AdminController {
     private readonly adminService;
     constructor(adminService: AdminService);
+    getProfile(userId: string): Promise<{
+        success: boolean;
+        data: {
+            id: string;
+            email: string;
+            name: string | null;
+            role: import("@prisma/client").$Enums.Role;
+        } | null;
+    }>;
     getPendingApprovals(): Promise<{
         success: boolean;
         data: never[];
@@ -63,5 +72,79 @@ export declare class AdminController {
     getDisputes(): Promise<{
         success: boolean;
         data: never[];
+    }>;
+    getGovernance(): Promise<{
+        success: boolean;
+        data: {
+            parameters: {
+                refundWindow: number;
+                ticketValidity: number;
+                pointsRatio: number;
+                redemptionValue: number;
+                enforceMFA: boolean;
+                geoFencing: boolean;
+            };
+            financial: {
+                platformCommission: number;
+                affiliateShare: number;
+                globalVAT: number;
+            };
+            ecosystem: {
+                api: {
+                    rateLimit: number;
+                    allowWebhooks: boolean;
+                    sandboxMode: boolean;
+                };
+            };
+            templates: {
+                id: string;
+                name: string;
+                access: string;
+                minPrice: number;
+                maxPrice: number;
+                priceRange: string;
+                status: string;
+                description: string | null;
+            }[];
+        };
+    }>;
+    updateGovernance(data: any): Promise<{
+        success: boolean;
+        message: string;
+        data: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            refundWindow: number;
+            ticketValidity: number;
+            pointsRatio: number;
+            redemptionValue: number;
+            enforceMFA: boolean;
+            geoFencing: boolean;
+            platformCommission: number;
+            affiliateShare: number;
+            globalVAT: number;
+            apiRateLimit: number;
+            allowWebhooks: boolean;
+            sandboxMode: boolean;
+        };
+    }>;
+    createGovernanceTemplate(data: any): Promise<{
+        success: boolean;
+        data: {
+            id: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            description: string | null;
+            status: string;
+            access: string;
+            minPrice: number;
+            maxPrice: number;
+        };
+    }>;
+    deleteGovernanceTemplate(id: string): Promise<{
+        success: boolean;
+        message: string;
     }>;
 }

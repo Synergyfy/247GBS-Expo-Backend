@@ -12,12 +12,14 @@ const admin_controller_1 = require("./admin.controller");
 const admin_service_1 = require("./admin.service");
 const prisma_module_1 = require("../../prisma/prisma.module");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
+const governance_module_1 = require("./governance/governance.module");
+const approvals_module_1 = require("./approvals/approvals.module");
 let AdminModule = class AdminModule {
 };
 exports.AdminModule = AdminModule;
 exports.AdminModule = AdminModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, dashboard_module_1.DashboardModule],
+        imports: [prisma_module_1.PrismaModule, dashboard_module_1.DashboardModule, governance_module_1.GovernanceModule, approvals_module_1.ApprovalsModule],
         controllers: [admin_controller_1.AdminController],
         providers: [admin_service_1.AdminService],
         exports: [admin_service_1.AdminService],

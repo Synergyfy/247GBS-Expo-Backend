@@ -20,7 +20,6 @@ export declare class MarketplaceController {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: import("@prisma/client/runtime/library").Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -29,6 +28,7 @@ export declare class MarketplaceController {
         benefits: string[];
         rating: import("@prisma/client/runtime/library").Decimal | null;
         reviews: number | null;
+        price: import("@prisma/client/runtime/library").Decimal;
         capacity: number;
         boothLayout: import("@prisma/client/runtime/library").JsonValue | null;
     })[]>;
@@ -63,7 +63,6 @@ export declare class MarketplaceController {
         category: string;
         ownerId: string | null;
         status: import("@prisma/client").$Enums.EventStatus;
-        price: import("@prisma/client/runtime/library").Decimal;
         startDate: Date;
         endDate: Date;
         organizer: string;
@@ -72,6 +71,7 @@ export declare class MarketplaceController {
         benefits: string[];
         rating: import("@prisma/client/runtime/library").Decimal | null;
         reviews: number | null;
+        price: import("@prisma/client/runtime/library").Decimal;
         capacity: number;
         boothLayout: import("@prisma/client/runtime/library").JsonValue | null;
     }>;

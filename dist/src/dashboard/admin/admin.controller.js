@@ -15,10 +15,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
 const admin_service_1 = require("./admin.service");
+const jwt_auth_guard_1 = require("../../auth/jwt-auth.guard");
+const get_user_decorator_1 = require("../../auth/get-user.decorator");
 let AdminController = class AdminController {
     adminService;
     constructor(adminService) {
         this.adminService = adminService;
+    }
+    async getProfile(userId) {
+        return this.adminService.getProfile(userId);
     }
     async getPendingApprovals() {
         return this.adminService.getPendingApprovals();
@@ -62,8 +67,28 @@ let AdminController = class AdminController {
     async getDisputes() {
         return this.adminService.getDisputes();
     }
+    async getGovernance() {
+        return this.adminService.getGovernance();
+    }
+    async updateGovernance(data) {
+        return this.adminService.updateGovernance(data);
+    }
+    async createGovernanceTemplate(data) {
+        return this.adminService.createGovernanceTemplate(data);
+    }
+    async deleteGovernanceTemplate(id) {
+        return this.adminService.deleteGovernanceTemplate(id);
+    }
 };
 exports.AdminController = AdminController;
+__decorate([
+    (0, common_1.Get)('profile'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, get_user_decorator_1.GetUser)('userId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminController.prototype, "getProfile", null);
 __decorate([
     (0, common_1.Get)('approvals/pending'),
     __metadata("design:type", Function),
@@ -150,6 +175,33 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AdminController.prototype, "getDisputes", null);
+__decorate([
+    (0, common_1.Get)('governance'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AdminController.prototype, "getGovernance", null);
+__decorate([
+    (0, common_1.Post)('governance'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminController.prototype, "updateGovernance", null);
+__decorate([
+    (0, common_1.Post)('governance/templates'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminController.prototype, "createGovernanceTemplate", null);
+__decorate([
+    (0, common_1.Post)('governance/templates/:id/delete'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminController.prototype, "deleteGovernanceTemplate", null);
 exports.AdminController = AdminController = __decorate([
     (0, common_1.Controller)('admin'),
     __metadata("design:paramtypes", [admin_service_1.AdminService])
