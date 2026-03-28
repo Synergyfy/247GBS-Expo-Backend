@@ -113,6 +113,9 @@ model User {
   orders        Order[]
   messageThreads MessageThread[]
   sentMessages   Message[]
+  anomalies      Anomaly[]
+  kycChecks      KYCCheck[]
+  dataRequests   DataRequest[]
 }
 
 model Booth {
@@ -148,6 +151,8 @@ model Booth {
   scanners           Scanner[]
   staff              EventStaff[]
   financeTickets     FinanceTicket[]
+  demos              Demo[]
+  checkIns           CheckIn[]
   messageThreads     MessageThread[]
   supportChats       SupportChatSession[]
   createdAt     DateTime  @default(now())
@@ -237,6 +242,7 @@ model Event {
   rewardBalances  RewardBalance[]
   rewardAllocations RewardAllocation[]
   loyaltyIntegrations LoyaltyIntegration[]
+  demos             Demo[]
   createdAt       DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -341,6 +347,7 @@ model Ticket {
   salesAsset    SalesAsset?        @relation(fields: [salesAssetId], references: [id])
   salesAssetId  String?
   rewardAllocation RewardAllocation?
+  checkIns      CheckIn[]
   
   createdAt   DateTime @default(now())
 }
@@ -702,4 +709,112 @@ model GovernanceTicketTemplate {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model CheckIn {
+  id        String   @id @default(cuid())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  ticketId  String
+  booth     Booth    @relation(fields: [boothId], references: [id])
+  boothId   String
+  timestamp DateTime @default(now())
+}
+
+model Demo {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  type          String    // Product Launch, Q&A, etc.
+  speakerName   String?
+  startTime     DateTime
+  endTime       DateTime?
+  maxAttendees  Int?
+  meetingLink   String?
+  status        String    @default("UPCOMING") // UPCOMING, LIVE, ENDED
+  
+  booth         Booth     @relation(fields: [boothId], references: [id])
+  boothId       String
+  event         Event     @relation(fields: [eventId], references: [id])
+  eventId       String
+  
+  // Analytics 
+  views         Int       @default(0)
+  leads         Int       @default(0)
+  interactions  Int       @default(0)
+  avgWatchTime  Int       @default(0) // In seconds
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Anomaly {
+  id           String    @id @default(cuid())
+  title        String
+  description  String
+  type         String    // GEO, VELOCITY, SUSPICIOUS_ACTIVITY, etc.
+  priority     String    @default("Medium") // Critical, High, Medium, Low
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id])
+  ipAddress    String?
+  metadata     Json?     // Storing extra data like coordinates, velocity counts, etc.
+  resolved     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model RiskConfig {
+  id                    String   @id @default("singleton")
+  velocityLimit         Int      @default(10) // hits per second
+  ipBlockingEnabled     Boolean  @default(true)
+  geoAnomalyEnabled     Boolean  @default(true)
+  deviceFingerprinting  Boolean  @default(true)
+  fraudCaptureRate      Float    @default(98.2)
+  falsePositives        Float    @default(0.4)
+  lastModelRetrain      DateTime @default(now())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model KYCCheck {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  type            String    // INDIVIDUAL, BUSINESS
+  documentType    String    // PASSPORT, GOV_ID, LICENSE, etc.
+  documentUrl     String?
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED, REVIEWING
+  rejectionReason String?
+  submittedAt     DateTime  @default(now())
+  reviewedAt      DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+model ConsentLog {
+  id           String    @id @default(cuid())
+  ipAddress    String?
+  userAgent    String?
+  action       String    // GRANTED, REVOKED
+  type         String    // COOKIES, MARKETING, TERMS, PRIVACY
+  createdAt    DateTime  @default(now())
+}
+
+model DataRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  email        String
+  type         String    // EXPORT, DELETION
+  status       String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, CANCELLED
+  dueDate      DateTime
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ComplianceConfig {
+  id                       String   @id @default("singleton")
+  gdprEnforced             Boolean  @default(true)
+  dataRetentionMonths      Int      @default(24)
+  sanctionScreeningEnabled Boolean  @default(true)
+  lastAuditAt              DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 }

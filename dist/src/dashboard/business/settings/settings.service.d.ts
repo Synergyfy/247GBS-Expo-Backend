@@ -31,7 +31,7 @@ export declare class SettingsService {
             ownerId: string;
             settlementRule: string;
             autoPayout: boolean;
-        };
+        } | null;
     }>;
     updateProfile(userId: string, data: any): Promise<{
         user: {
@@ -61,7 +61,7 @@ export declare class SettingsService {
             ownerId: string;
             settlementRule: string;
             autoPayout: boolean;
-        };
+        } | null;
     }>;
     getTeam(userId: string): Promise<({
         scanners: {

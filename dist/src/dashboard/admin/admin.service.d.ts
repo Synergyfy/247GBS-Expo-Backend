@@ -26,17 +26,33 @@ export declare class AdminService {
     }>;
     getAllBusinesses(): Promise<{
         success: boolean;
-        data: never[];
+        data: {
+            id: string;
+            name: string;
+            ownerName: string | null;
+            email: string;
+            category: string;
+            location: string;
+            website: string | null;
+            phoneNumber: string | null;
+            joinedAt: Date;
+            revenue: number;
+            boothId: string | null;
+        }[];
+        stats: {
+            total: number;
+            totalRevenue: number;
+        };
     }>;
     getAllUsers(): Promise<{
         success: boolean;
-        data: never[];
-    }>;
-    getRevenueStats(): Promise<{
-        success: boolean;
         data: {
-            totalRevenue: number;
-        };
+            id: string;
+            email: string;
+            name: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            createdAt: Date;
+        }[];
     }>;
     getPassPlans(): Promise<{
         success: boolean;

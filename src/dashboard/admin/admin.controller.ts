@@ -38,10 +38,6 @@ export class AdminController {
         return this.adminService.getAllUsers();
     }
 
-    @Get('revenue/stats')
-    async getRevenueStats() {
-        return this.adminService.getRevenueStats();
-    }
 
     @Get('passes')
     async getPassPlans() {

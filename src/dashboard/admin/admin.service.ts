@@ -28,16 +28,63 @@ export class AdminService {
     }
 
     async getAllBusinesses() {
-        return { success: true, data: [] };
+        const [businesses, totalOrders] = await Promise.all([
+            this.prisma.user.findMany({
+                where: { role: 'BUSINESS' },
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    createdAt: true,
+                    booth: {
+                        select: {
+                            id: true,
+                            name: true,
+                            category: true,
+                            location: true,
+                            phoneNumber: true,
+                            website: true,
+                            orders: { select: { totalAmount: true } },
+                        },
+                    },
+                },
+                orderBy: { createdAt: 'desc' },
+            }),
+            this.prisma.order.aggregate({ _sum: { totalAmount: true } }),
+        ]);
+
+        const totalRevenue = Number(totalOrders._sum.totalAmount || 0);
+
+        return {
+            success: true,
+            data: businesses.map(b => ({
+                id: b.id,
+                name: b.booth?.name || b.name || 'Unnamed Business',
+                ownerName: b.name,
+                email: b.email,
+                category: b.booth?.category || 'General',
+                location: b.booth?.location || '—',
+                website: b.booth?.website || null,
+                phoneNumber: b.booth?.phoneNumber || null,
+                joinedAt: b.createdAt,
+                revenue: b.booth?.orders.reduce((sum, o) => sum + Number(o.totalAmount), 0) || 0,
+                boothId: b.booth?.id || null,
+            })),
+            stats: {
+                total: businesses.length,
+                totalRevenue,
+            },
+        };
     }
 
     async getAllUsers() {
-        return { success: true, data: [] };
+        const users = await this.prisma.user.findMany({
+            select: { id: true, name: true, email: true, role: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+        });
+        return { success: true, data: users };
     }
 
-    async getRevenueStats() {
-        return { success: true, data: { totalRevenue: 0 } };
-    }
 
     async getPassPlans() {
         return { success: true, data: [] };

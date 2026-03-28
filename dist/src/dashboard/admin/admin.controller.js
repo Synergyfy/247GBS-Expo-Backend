@@ -40,9 +40,6 @@ let AdminController = class AdminController {
     async getAllUsers() {
         return this.adminService.getAllUsers();
     }
-    async getRevenueStats() {
-        return this.adminService.getRevenueStats();
-    }
     async getPassPlans() {
         return this.adminService.getPassPlans();
     }
@@ -121,12 +118,6 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AdminController.prototype, "getAllUsers", null);
-__decorate([
-    (0, common_1.Get)('revenue/stats'),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], AdminController.prototype, "getRevenueStats", null);
 __decorate([
     (0, common_1.Get)('passes'),
     __metadata("design:type", Function),

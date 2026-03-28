@@ -14,12 +14,16 @@ const prisma_module_1 = require("../../prisma/prisma.module");
 const dashboard_module_1 = require("./dashboard/dashboard.module");
 const governance_module_1 = require("./governance/governance.module");
 const approvals_module_1 = require("./approvals/approvals.module");
+const visitors_module_1 = require("./visitors/visitors.module");
+const revenue_module_1 = require("./revenue/revenue.module");
+const risk_module_1 = require("./risk/risk.module");
+const compliance_module_1 = require("./compliance/compliance.module");
 let AdminModule = class AdminModule {
 };
 exports.AdminModule = AdminModule;
 exports.AdminModule = AdminModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, dashboard_module_1.DashboardModule, governance_module_1.GovernanceModule, approvals_module_1.ApprovalsModule],
+        imports: [prisma_module_1.PrismaModule, dashboard_module_1.DashboardModule, governance_module_1.GovernanceModule, approvals_module_1.ApprovalsModule, visitors_module_1.VisitorsModule, revenue_module_1.RevenueModule, risk_module_1.RiskModule, compliance_module_1.ComplianceModule],
         controllers: [admin_controller_1.AdminController],
         providers: [admin_service_1.AdminService],
         exports: [admin_service_1.AdminService],

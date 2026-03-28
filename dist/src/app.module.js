@@ -33,12 +33,14 @@ const revenue_module_1 = require("./dashboard/business/revenue/revenue.module");
 const messages_module_1 = require("./dashboard/business/messages/messages.module");
 const support_module_1 = require("./dashboard/business/support/support.module");
 const settings_module_1 = require("./dashboard/business/settings/settings.module");
+const demos_module_1 = require("./dashboard/business/demos/demos.module");
+const verification_module_1 = require("./dashboard/business/verification/verification.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, booth_module_1.BoothModule, product_module_1.ProductModule, wallet_module_1.WalletModule, network_module_1.NetworkModule, booking_module_1.BookingModule, event_module_1.EventModule, event_module_2.DashboardEventModule, tickets_module_1.TicketsModule, sales_module_1.SalesModule, rewards_module_1.RewardsModule, marketplace_module_1.MarketplaceModule, fulfilment_module_1.FulfilmentModule, redemption_module_1.RedemptionModule, analytics_module_1.AnalyticsModule, pos_module_1.POSModule, operations_module_1.OperationsModule, admin_module_1.AdminModule, revenue_module_1.RevenueModule, messages_module_1.MessagesModule, support_module_1.SupportModule, settings_module_1.SettingsModule],
+        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, booth_module_1.BoothModule, product_module_1.ProductModule, wallet_module_1.WalletModule, network_module_1.NetworkModule, booking_module_1.BookingModule, event_module_1.EventModule, event_module_2.DashboardEventModule, tickets_module_1.TicketsModule, sales_module_1.SalesModule, rewards_module_1.RewardsModule, marketplace_module_1.MarketplaceModule, fulfilment_module_1.FulfilmentModule, redemption_module_1.RedemptionModule, analytics_module_1.AnalyticsModule, pos_module_1.POSModule, operations_module_1.OperationsModule, admin_module_1.AdminModule, revenue_module_1.RevenueModule, messages_module_1.MessagesModule, support_module_1.SupportModule, settings_module_1.SettingsModule, demos_module_1.DemosModule, verification_module_1.VerificationModule],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
     })

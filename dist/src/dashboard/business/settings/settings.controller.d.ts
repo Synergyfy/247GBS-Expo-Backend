@@ -32,7 +32,7 @@ export declare class SettingsController {
             ownerId: string;
             settlementRule: string;
             autoPayout: boolean;
-        };
+        } | null;
     }>;
     updateProfile(userId: string, data: UpdateProfileDto): Promise<{
         user: {
@@ -62,7 +62,7 @@ export declare class SettingsController {
             ownerId: string;
             settlementRule: string;
             autoPayout: boolean;
-        };
+        } | null;
     }>;
     getTeam(userId: string): Promise<({
         scanners: {

@@ -18,12 +18,9 @@ let SettingsService = class SettingsService {
         this.prisma = prisma;
     }
     async getBoothForUser(userId) {
-        const booth = await this.prisma.booth.findUnique({
+        return await this.prisma.booth.findUnique({
             where: { ownerId: userId }
         });
-        if (!booth)
-            throw new common_1.NotFoundException('Business booth not found');
-        return booth;
     }
     async getProfile(userId) {
         const user = await this.prisma.user.findUnique({
@@ -42,10 +39,13 @@ let SettingsService = class SettingsService {
                 });
             }
             if (data.booth) {
-                const booth = await this.getBoothForUser(userId);
-                await tx.booth.update({
-                    where: { id: booth.id },
-                    data: data.booth,
+                await tx.booth.upsert({
+                    where: { ownerId: userId },
+                    create: {
+                        ...data.booth,
+                        ownerId: userId,
+                    },
+                    update: data.booth,
                 });
             }
             return this.getProfile(userId);
@@ -53,6 +53,8 @@ let SettingsService = class SettingsService {
     }
     async getTeam(userId) {
         const booth = await this.getBoothForUser(userId);
+        if (!booth)
+            return [];
         return this.prisma.eventStaff.findMany({
             where: { boothId: booth.id },
             include: { scanners: true },
@@ -60,6 +62,8 @@ let SettingsService = class SettingsService {
     }
     async addTeamMember(userId, data) {
         const booth = await this.getBoothForUser(userId);
+        if (!booth)
+            throw new common_1.NotFoundException('Business booth not found');
         return this.prisma.eventStaff.create({
             data: {
                 ...data,
@@ -69,6 +73,8 @@ let SettingsService = class SettingsService {
     }
     async removeTeamMember(userId, staffId) {
         const booth = await this.getBoothForUser(userId);
+        if (!booth)
+            throw new common_1.NotFoundException('Business booth not found');
         const staff = await this.prisma.eventStaff.findUnique({
             where: { id: staffId }
         });
@@ -81,6 +87,8 @@ let SettingsService = class SettingsService {
     }
     async getIntegrations(userId) {
         const booth = await this.getBoothForUser(userId);
+        if (!booth)
+            return [];
         const [loyaltyIntegrations, scanners, fulfilmentPoints] = await Promise.all([
             this.prisma.loyaltyIntegration.findMany({
                 where: { boothId: booth.id }
@@ -132,6 +140,8 @@ let SettingsService = class SettingsService {
     }
     async getAuditLogs(userId) {
         const booth = await this.getBoothForUser(userId);
+        if (!booth)
+            return [];
         const [rewardLogs, logisticsLogs, syncLogs] = await Promise.all([
             this.prisma.rewardAllocation.findMany({
                 where: { boothId: booth.id },
