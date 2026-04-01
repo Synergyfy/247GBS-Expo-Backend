@@ -86,9 +86,6 @@ export class AdminService {
     }
 
 
-    async getPassPlans() {
-        return { success: true, data: [] };
-    }
 
     async getSystemHealth() {
         return {
@@ -101,9 +98,6 @@ export class AdminService {
         };
     }
 
-    async getNews() {
-        return { success: true, data: [] };
-    }
 
     async getTickerItems() {
         return { success: true, data: [] };

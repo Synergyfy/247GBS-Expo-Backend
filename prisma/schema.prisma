@@ -305,6 +305,8 @@ model TicketTier {
   rules       String?
   accessZones String[]
   status      String    @default("Active")
+  isPopular   Boolean   @default(false)
+  features    String[]  @default([])
   stockTracking Boolean   @default(true)
   autoLock    Boolean   @default(true)
   waitlist    Boolean   @default(false)
@@ -817,4 +819,48 @@ model ComplianceConfig {
   sanctionScreeningEnabled Boolean  @default(true)
   lastAuditAt              DateTime @default(now())
   updatedAt                DateTime @updatedAt
+}
+
+model News {
+  id        String   @id @default(cuid())
+  title     String
+  category  String
+  excerpt   String?
+  content   String   @db.Text
+  image     String?  // Thumbnail URL / Base64
+  published Boolean  @default(true)
+  featured  Boolean  @default(false)
+  trending  Boolean  @default(false)
+  author    String   @default("Super Admin")
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reward {
+  id        String   @id @default(cuid())
+  title     String
+  cost      Int
+  type      String   // VOUCHER, UPGRADE, CASHBACK
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RewardWayToEarn {
+  id        String   @id @default(cuid())
+  action    String
+  points    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RewardTier {
+  id        String   @id @default(cuid())
+  name      String
+  points    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

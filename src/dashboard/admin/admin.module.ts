@@ -9,11 +9,14 @@ import { VisitorsModule } from './visitors/visitors.module';
 import { RevenueModule } from './revenue/revenue.module';
 import { RiskModule } from './risk/risk.module';
 import { ComplianceModule } from './compliance/compliance.module';
+import { NewsModule } from './news/news.module';
+import { PassesController } from './passes/passes.controller';
+import { PassesService } from './passes/passes.service';
 
 @Module({
-    imports: [PrismaModule, DashboardModule, GovernanceModule, ApprovalsModule, VisitorsModule, RevenueModule, RiskModule, ComplianceModule],
-    controllers: [AdminController],
-    providers: [AdminService],
-    exports: [AdminService],
+    imports: [PrismaModule, DashboardModule, GovernanceModule, ApprovalsModule, VisitorsModule, RevenueModule, RiskModule, ComplianceModule, NewsModule],
+    controllers: [AdminController, PassesController],
+    providers: [AdminService, PassesService],
+    exports: [AdminService, PassesService],
 })
 export class AdminModule { }

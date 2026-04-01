@@ -39,20 +39,11 @@ export class AdminController {
     }
 
 
-    @Get('passes')
-    async getPassPlans() {
-        return this.adminService.getPassPlans();
-    }
-
     @Get('health')
     async getSystemHealth() {
         return this.adminService.getSystemHealth();
     }
 
-    @Get('news')
-    async getNews() {
-        return this.adminService.getNews();
-    }
 
     @Get('ticker')
     async getTickerItems() {
