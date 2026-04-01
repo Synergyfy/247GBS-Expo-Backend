@@ -7,7 +7,7 @@ export class PrismaService
   implements OnModuleInit
 {
   constructor() {
-    super(); // ✅ Prisma 6 automatically reads .env
+    super(); // Prisma 6 automatically reads .env
   }
 
   async onModuleInit() {

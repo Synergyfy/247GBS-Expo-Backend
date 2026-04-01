@@ -27,9 +27,10 @@ import { SupportModule } from './dashboard/business/support/support.module';
 import { SettingsModule } from './dashboard/business/settings/settings.module';
 import { DemosModule } from './dashboard/business/demos/demos.module';
 import { VerificationModule } from './dashboard/business/verification/verification.module';
+import { CustomerModule } from './dashboard/customer/customer.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, BoothModule, ProductModule, WalletModule, NetworkModule, BookingModule, EventModule, DashboardEventModule, TicketsModule, SalesModule, RewardsModule, MarketplaceModule, FulfilmentModule, RedemptionModule, AnalyticsModule, POSModule, OperationsModule, AdminModule, RevenueModule, MessagesModule, SupportModule, SettingsModule, DemosModule, VerificationModule],
+  imports: [PrismaModule, AuthModule, BoothModule, ProductModule, WalletModule, NetworkModule, BookingModule, EventModule, DashboardEventModule, TicketsModule, SalesModule, RewardsModule, MarketplaceModule, FulfilmentModule, RedemptionModule, AnalyticsModule, POSModule, OperationsModule, AdminModule, RevenueModule, MessagesModule, SupportModule, SettingsModule, DemosModule, VerificationModule, CustomerModule],
   controllers: [AppController],
 
   providers: [AppService],
